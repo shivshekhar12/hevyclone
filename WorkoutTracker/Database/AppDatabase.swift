@@ -62,10 +62,8 @@ private func createExercises(_ db: Database) throws {
 
         // Taxonomy. Primary muscle/equipment restricted so we never orphan an
         // exercise by deleting a still-referenced taxonomy row.
-        t.belongsTo("primaryMuscleGroup", inTable: "muscleGroup")
-            .references("muscleGroup", onDelete: .restrict)
-        t.belongsTo("equipment", inTable: "equipment")
-            .references("equipment", onDelete: .setNull)   // nullable: e.g. bodyweight
+        t.belongsTo("primaryMuscleGroup", inTable: "muscleGroup", onDelete: .restrict)
+        t.belongsTo("equipment", inTable: "equipment", onDelete: .setNull)   // nullable: e.g. bodyweight
 
         t.column("isCustom", .boolean).notNull().defaults(to: false)
         t.column("imagePath", .text)                       // optional, on-device asset
@@ -110,8 +108,7 @@ private func createRoutines(_ db: Database) throws {
     try db.create(table: "routine") { t in
         t.autoIncrementedPrimaryKey("id")
         t.column("name", .text).notNull()
-        t.belongsTo("routineFolder", inTable: "routineFolder")
-            .references("routineFolder", onDelete: .setNull)  // delete folder -> loose routine
+        t.belongsTo("routineFolder", inTable: "routineFolder", onDelete: .setNull)  // delete folder -> loose routine
         t.column("notes", .text)
         t.column("position", .integer).notNull().defaults(to: 0)
         t.column("createdAt", .datetime).notNull()
@@ -159,8 +156,7 @@ private func createWorkouts(_ db: Database) throws {
     try db.create(table: "workout") { t in
         t.autoIncrementedPrimaryKey("id")
         t.column("name", .text)
-        t.belongsTo("routine", inTable: "routine")
-            .references("routine", onDelete: .setNull)   // keep history if routine deleted
+        t.belongsTo("routine", inTable: "routine", onDelete: .setNull)   // keep history if routine deleted
         t.column("startedAt", .datetime).notNull()
         t.column("finishedAt", .datetime)                // NULL => still in progress
         t.column("durationSeconds", .integer)            // captured on finish

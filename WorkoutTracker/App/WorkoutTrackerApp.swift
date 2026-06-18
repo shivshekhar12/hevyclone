@@ -1,22 +1,27 @@
 import SwiftUI
 
-@main
-struct WorkoutTrackerApp: App {
+/// The library's single public entry point. A thin app target (with its own
+/// `@main`) imports `WorkoutTracker` and renders this view — see the host App
+/// below. The library deliberately has no `@main` of its own: a library can't be
+/// run, and a stray `@main` would collide with the app target's `@main` at link
+/// time (duplicate `_main`).
+///
+/// This view owns the database bootstrap and the active-workout coordinator, so
+/// the app target stays a trivial 6-line shell.
+public struct WorkoutTrackerRootView: View {
     private let database: DatabaseManager
     @StateObject private var coordinator: ActiveWorkoutCoordinator
 
-    init() {
+    public init() {
         let db = DatabaseManager.shared
         db.bootstrap()                      // seed the catalog on first launch
         self.database = db
         _coordinator = StateObject(wrappedValue: ActiveWorkoutCoordinator(database: db))
     }
 
-    var body: some Scene {
-        WindowGroup {
-            RootView(coordinator: coordinator)
-                .environment(\.db, database)
-        }
+    public var body: some View {
+        RootView(coordinator: coordinator)
+            .environment(\.db, database)
     }
 }
 
